@@ -7,7 +7,7 @@ if (empty($_SESSION['user_id'])) {
     exit;
 }
 if (($_SESSION['role'] ?? '') === 'admin') {
-    header('Location: ../views/dashboard_sementara.php');
+    header('Location: admin_dashboard.php');
     exit;
 }
 
@@ -17,36 +17,68 @@ require_once __DIR__ . '/../controllers/TransaksiController.php';
 
 $transaksi = new TransaksiController(db());
 $userId    = (int)$_SESSION['user_id'];
+$rentalId  = (int)($_POST['rental_id'] ?? $_GET['rental_id'] ?? 0);
 
-$mobilId = (int)($_POST['mobil_id'] ?? $_GET['id'] ?? 0);
-$mulai   = trim((string)($_POST['tanggal_mulai'] ?? $_GET['mulai'] ?? ''));
-$selesai = trim((string)($_POST['tanggal_selesai'] ?? $_GET['selesai'] ?? ''));
+$isReuploadKtp = $rentalId > 0;
+$pesananExisting = null;
 
-$mobil = $transaksi->getMobilUntukCheckout($mobilId);
+if ($isReuploadKtp) {
+    $pesananExisting = $transaksi->getDetailPesanan($rentalId, $userId);
+    if (!$pesananExisting) {
+        $_SESSION['flash_error'] = 'Pesanan tidak ditemukan atau Anda tidak memiliki akses ke pesanan tersebut.';
+        header('Location: my_bookings.php');
+        exit;
+    }
+    if (in_array($pesananExisting['status_pesanan'], ['Selesai', 'Dibatalkan'], true)) {
+        $_SESSION['flash_error'] = 'Pesanan yang sudah selesai atau dibatalkan tidak dapat diperbarui.';
+        header('Location: my_bookings.php');
+        exit;
+    }
+
+    $mobilId    = (int)$pesananExisting['mobil_id'];
+    $mobil      = $transaksi->getMobilUntukCheckout($mobilId);
+    $mulai      = $pesananExisting['tanggal_mulai'];
+    $selesai    = $pesananExisting['tanggal_selesai'];
+    $durasi     = (int)$pesananExisting['durasi'];
+    $totalHarga = (int)$pesananExisting['total_harga'];
+    $errorTanggal = null;
+} else {
+    $mobilId = (int)($_POST['mobil_id'] ?? $_GET['id'] ?? 0);
+    $mulai   = trim((string)($_POST['tanggal_mulai'] ?? $_GET['mulai'] ?? ''));
+    $selesai = trim((string)($_POST['tanggal_selesai'] ?? $_GET['selesai'] ?? ''));
+
+    $mobil = $transaksi->getMobilUntukCheckout($mobilId);
+    if (!$mobil) {
+        $_SESSION['flash_error'] = 'Data mobil tidak ditemukan.';
+        header('Location: katalog.php');
+        exit;
+    }
+    if ($mobil['status_sediaan'] !== 'Tersedia') {
+        $_SESSION['flash_error'] = 'Mobil ini sedang tidak tersedia untuk dipesan.';
+        header('Location: katalog.php');
+        exit;
+    }
+
+    // Validasi tanggal pada GET agar pengguna tidak masuk checkout dengan tanggal tidak valid
+    $errorTanggal = $transaksi->validasiTanggalRental($mulai, $selesai, $mobilId);
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' && $errorTanggal !== null) {
+        $_SESSION['flash_error'] = $errorTanggal;
+        header('Location: detail_mobil.php?id=' . $mobilId);
+        exit;
+    }
+
+    $durasi     = (!$errorTanggal) ? durasiHari($mulai, $selesai) : 1;
+    $totalHarga = $durasi * (int)$mobil['harga_perhari'];
+}
+
 if (!$mobil) {
     $_SESSION['flash_error'] = 'Data mobil tidak ditemukan.';
-    header('Location: katalog.php');
+    header('Location: my_bookings.php');
     exit;
 }
-if ($mobil['status_sediaan'] !== 'Tersedia') {
-    $_SESSION['flash_error'] = 'Mobil ini sedang tidak tersedia untuk dipesan.';
-    header('Location: katalog.php');
-    exit;
-}
-
-// Validasi tanggal pada GET agar pengguna tidak masuk checkout dengan tanggal tidak valid
-$errorTanggal = $transaksi->validasiTanggalRental($mulai, $selesai, $mobilId);
-if ($_SERVER['REQUEST_METHOD'] !== 'POST' && $errorTanggal !== null) {
-    $_SESSION['flash_error'] = $errorTanggal;
-    header('Location: detail_mobil.php?id=' . $mobilId);
-    exit;
-}
-
-$durasi     = (!$errorTanggal) ? durasiHari($mulai, $selesai) : 1;
-$totalHarga = $durasi * (int)$mobil['harga_perhari'];
 
 $error  = null;
-$alamat = trim((string)($_POST['alamat_penjemputan'] ?? ''));
+$alamat = trim((string)($_POST['alamat_penjemputan'] ?? ($pesananExisting['alamat_penjemputan'] ?? '')));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verifyCsrf($_POST['csrf_token'] ?? null)) {
@@ -55,6 +87,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = $errorTanggal;
     } elseif (mb_strlen($alamat) < 5 || mb_strlen($alamat) > 500) {
         $error = 'Alamat penjemputan wajib diisi dengan lengkap (minimal 5 karakter).';
+    } elseif ($isReuploadKtp) {
+        $transaksi->setRentalAktif($rentalId, $userId);
+        if (!$transaksi->uploadJaminan('foto_ktp')) {
+            $error = $transaksi->getLastError() ?? 'Gagal mengunggah ulang foto KTP.';
+        } else {
+            $transaksi->updateAlamatPenjemputan($rentalId, $userId, $alamat);
+            $_SESSION['flash_success'] = 'Foto KTP baru berhasil diunggah. Silakan lanjutkan pada tahap pembayaran / konfirmasi.';
+            header('Location: pembayaran.php?rental_id=' . $rentalId);
+            exit;
+        }
     } else {
         // 1. Upload & validasi foto KTP
         if (!$transaksi->uploadJaminan('foto_ktp')) {
@@ -85,9 +127,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
 
             if ($transaksi->buatPesanan($userObj, $mobilObj)) {
-                $rentalId = $transaksi->getLastRentalId();
+                $newRentalId = $transaksi->getLastRentalId();
                 $_SESSION['flash_success'] = 'Pesanan berhasil dibuat dan foto KTP berhasil diunggah. Silakan pilih metode pembayaran dan unggah bukti transfer.';
-                header('Location: pembayaran.php?rental_id=' . $rentalId);
+                header('Location: pembayaran.php?rental_id=' . $newRentalId);
                 exit;
             }
 

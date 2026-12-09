@@ -58,7 +58,6 @@ $namaUser       = $_SESSION['nama'] ?? 'Account';
         </a>
         <ul class="dropdown-menu dropdown-menu-end shadow-sm">
           <li><a class="dropdown-item" href="my_bookings.php">My Bookings</a></li>
-          <li><a class="dropdown-item" href="profil.php">Settings</a></li>
           <li><a class="dropdown-item" href="logout.php">Logout</a></li>
         </ul>
       </div>

@@ -43,6 +43,30 @@ require __DIR__ . '/partials/header.php';
     </div>
   <?php endif; ?>
 
+  <?php if (($pesanan['status_pembayaran'] ?? '') === 'Ditolak'): ?>
+    <div class="alert alert-danger small" role="alert">
+      <div class="fw-semibold mb-1"><i class="bi bi-x-circle-fill me-1"></i>Bukti Pembayaran Ditolak oleh Admin</div>
+      <?php if (!empty($pesanan['catatan_penolakan'])): ?>
+        <div class="mb-1"><strong>Alasan penolakan:</strong> <?= e($pesanan['catatan_penolakan']) ?></div>
+      <?php endif; ?>
+      <div>Silakan unggah ulang bukti transfer yang valid melalui formulir di bawah ini.</div>
+    </div>
+  <?php endif; ?>
+
+  <?php if (($pesanan['status_ktp'] ?? '') === 'Ditolak'): ?>
+    <div class="alert alert-danger d-flex justify-content-between align-items-center flex-wrap gap-2 small" role="alert">
+      <div>
+        <div class="fw-semibold mb-1"><i class="bi bi-person-x-fill me-1"></i>Dokumen KTP / SIM Ditolak oleh Admin</div>
+        <?php if (!empty($pesanan['catatan_ktp'])): ?>
+          <div><strong>Alasan penolakan:</strong> <?= e($pesanan['catatan_ktp']) ?></div>
+        <?php endif; ?>
+      </div>
+      <a href="checkout.php?rental_id=<?= (int)$pesanan['rental_id'] ?>" class="btn btn-danger btn-sm">
+        <i class="bi bi-upload me-1"></i>Unggah Ulang KTP
+      </a>
+    </div>
+  <?php endif; ?>
+
   <div class="row g-4">
     <!-- Kiri: Ringkasan Pesanan & Tagihan -->
     <div class="col-lg-5">

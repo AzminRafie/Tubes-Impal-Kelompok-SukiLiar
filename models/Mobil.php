@@ -32,7 +32,20 @@ class Mobil {
 
     // +void getDetailMobil()
     public function getDetailMobil(): void {
-        // Skeleton: Mengambil atau menampilkan informasi detail mobil
+        if ($this->mobil_id === null || !function_exists('db')) {
+            return;
+        }
+        $stmt = db()->prepare('SELECT * FROM mobil WHERE mobil_id = :id LIMIT 1');
+        $stmt->execute([':id' => $this->mobil_id]);
+        if ($row = $stmt->fetch()) {
+            $this->nama_mobil      = $row['nama_mobil'];
+            $this->plat_nomor      = $row['plat_nomor'];
+            $this->harga_perhari   = (int)$row['harga_perhari'];
+            $this->kapasitas_kursi = (int)$row['kapasitas_kursi'];
+            $this->transmisi       = $row['transmisi'];
+            $this->foto_mobil      = $row['foto_mobil'];
+            $this->status_sediaan  = $row['status_sediaan'];
+        }
     }
 
     // Getters and Setters

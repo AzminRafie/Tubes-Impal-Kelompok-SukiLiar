@@ -8,9 +8,9 @@ if (empty($_SESSION['user_id'])) {
     exit;
 }
 
-// Admin diarahkan ke dashboard admin (dashboard_sementara.php)
+// Admin diarahkan ke dashboard admin
 if (($_SESSION['role'] ?? '') === 'admin') {
-    header('Location: ../views/dashboard_sementara.php');
+    header('Location: admin_dashboard.php');
     exit;
 }
 

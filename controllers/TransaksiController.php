@@ -56,8 +56,33 @@ class TransaksiController {
             $this->db = db();
         }
         if ($this->db !== null) {
+            $this->ensureRejectionColumns();
             $this->mobilModel = new MobilModel($this->db);
             $this->rentalModel = new RentalModel($this->db);
+        }
+    }
+
+    /** Pastikan kolom status_ktp, catatan_ktp, dan catatan_penolakan tersedia. */
+    private function ensureRejectionColumns(): void {
+        static $checked = false;
+        if ($checked || !$this->db) {
+            return;
+        }
+        $checked = true;
+        try {
+            $colsRental = $this->db->query('SHOW COLUMNS FROM rental')->fetchAll(PDO::FETCH_COLUMN);
+            if (!in_array('status_ktp', $colsRental, true)) {
+                $this->db->exec("ALTER TABLE rental ADD COLUMN status_ktp VARCHAR(30) NOT NULL DEFAULT 'Menunggu Verifikasi'");
+            }
+            if (!in_array('catatan_ktp', $colsRental, true)) {
+                $this->db->exec("ALTER TABLE rental ADD COLUMN catatan_ktp TEXT NULL");
+            }
+            $colsBayar = $this->db->query('SHOW COLUMNS FROM pembayaran')->fetchAll(PDO::FETCH_COLUMN);
+            if (!in_array('catatan_penolakan', $colsBayar, true)) {
+                $this->db->exec("ALTER TABLE pembayaran ADD COLUMN catatan_penolakan TEXT NULL");
+            }
+        } catch (Throwable $e) {
+            // Abaikan jika tidak ada hak ALTER
         }
     }
 
@@ -86,6 +111,21 @@ class TransaksiController {
     public function setRentalAktif(int $rentalId, ?int $userId = null): void {
         $this->activeRentalId = $rentalId;
         $this->activeUserId = $userId;
+    }
+
+    /** Memperbarui alamat penjemputan pada pesanan yang sudah ada milik user. */
+    public function updateAlamatPenjemputan(int $rentalId, int $userId, string $alamat): bool {
+        if (!$this->db || $rentalId <= 0 || $userId <= 0) {
+            return false;
+        }
+        $stmt = $this->db->prepare(
+            'UPDATE rental SET alamat_penjemputan = :alamat WHERE rental_id = :rid AND user_id = :uid'
+        );
+        return $stmt->execute([
+            ':alamat' => trim($alamat),
+            ':rid'    => $rentalId,
+            ':uid'    => $userId,
+        ]);
     }
 
     public function getLastRentalId(): ?int {
@@ -152,9 +192,10 @@ class TransaksiController {
         $stmt = $this->db->prepare(
             'SELECT r.rental_id, r.user_id, r.mobil_id, r.tanggal_mulai, r.tanggal_selesai,
                     r.total_harga, r.alamat_penjemputan, r.foto_ktp, r.status_pesanan,
+                    r.status_ktp, r.catatan_ktp,
                     m.nama_mobil, m.plat_nomor, m.harga_perhari, m.kapasitas_kursi, m.transmisi, m.foto_mobil,
                     p.pembayaran_id, p.metode_pembayaran, COALESCE(p.jumlah_bayar, 0) AS jumlah_bayar,
-                    p.bukti_transfer, p.status_pembayaran
+                    p.bukti_transfer, p.status_pembayaran, p.catatan_penolakan
              FROM rental r
              JOIN mobil m ON m.mobil_id = r.mobil_id
              LEFT JOIN pembayaran p ON p.pembayaran_id = (
@@ -318,18 +359,33 @@ class TransaksiController {
         $this->fotoKtpPath = $savedRelativePath;
         $this->lastUploadedFile = $savedRelativePath;
 
-        // Jika dipanggil untuk memperbarui rental yang sudah ada, simpan ke kolom foto_ktp
+        // Jika dipanggil untuk memperbarui rental yang sudah ada, simpan ke kolom foto_ktp dan reset status verifikasi KTP
         if ($this->activeRentalId && $this->activeUserId && $this->db) {
             try {
+                $stmtOld = $this->db->prepare(
+                    'SELECT foto_ktp FROM rental WHERE rental_id = :rid AND user_id = :uid LIMIT 1'
+                );
+                $stmtOld->execute([':rid' => $this->activeRentalId, ':uid' => $this->activeUserId]);
+                $oldKtp = $stmtOld->fetchColumn();
+
                 $stmt = $this->db->prepare(
-                    'UPDATE rental SET foto_ktp = :ktp WHERE rental_id = :rid AND user_id = :uid'
+                    "UPDATE rental
+                     SET foto_ktp = :ktp,
+                         status_ktp = 'Menunggu Verifikasi',
+                         catatan_ktp = NULL
+                     WHERE rental_id = :rid AND user_id = :uid"
                 );
                 $stmt->execute([
                     ':ktp' => $savedRelativePath,
                     ':rid' => $this->activeRentalId,
                     ':uid' => $this->activeUserId,
                 ]);
+
+                if (is_string($oldKtp) && $oldKtp !== '' && $oldKtp !== $savedRelativePath) {
+                    $this->hapusFileUpload($oldKtp);
+                }
             } catch (Throwable $e) {
+                $this->hapusFileUpload($savedRelativePath);
                 $this->lastError = 'File KTP tersimpan, tetapi gagal memperbarui data pesanan.';
                 return false;
             }
@@ -432,7 +488,8 @@ class TransaksiController {
                      SET metode_pembayaran = :metode,
                          jumlah_bayar = :jumlah,
                          bukti_transfer = :bukti,
-                         status_pembayaran = :status
+                         status_pembayaran = :status,
+                         catatan_penolakan = NULL
                      WHERE pembayaran_id = :pid'
                 );
                 $stmtUpdate->execute([
@@ -497,10 +554,11 @@ class TransaksiController {
         $stmt = $this->db->prepare(
             'SELECT r.rental_id, r.user_id, r.mobil_id, r.tanggal_mulai, r.tanggal_selesai,
                     r.total_harga, r.alamat_penjemputan, r.foto_ktp, r.status_pesanan,
+                    r.status_ktp, r.catatan_ktp,
                     m.nama_mobil, m.plat_nomor, m.transmisi, m.harga_perhari, m.foto_mobil,
                     p.pembayaran_id, p.metode_pembayaran,
                     COALESCE(p.jumlah_bayar, 0) AS jumlah_bayar,
-                    p.bukti_transfer, p.status_pembayaran
+                    p.bukti_transfer, p.status_pembayaran, p.catatan_penolakan
              FROM rental r
              JOIN mobil m ON m.mobil_id = r.mobil_id
              LEFT JOIN pembayaran p ON p.pembayaran_id = (

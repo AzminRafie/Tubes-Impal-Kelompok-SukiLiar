@@ -9,16 +9,27 @@ require __DIR__ . '/partials/header.php';
 <main class="container py-4">
   <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
     <div>
-      <h1 class="h4 fw-bold mb-1">Checkout Pesanan</h1>
+      <h1 class="h4 fw-bold mb-1"><?= !empty($isReuploadKtp) ? 'Unggah Ulang Foto KTP' : 'Checkout Pesanan' ?></h1>
       <nav aria-label="breadcrumb" class="small text-secondary">
-        <a href="katalog.php" class="text-secondary text-decoration-none">Catalog</a> /
-        <a href="detail_mobil.php?id=<?= (int)$mobil['mobil_id'] ?>" class="text-secondary text-decoration-none"><?= e($mobil['nama_mobil']) ?></a> /
-        Checkout
+        <?php if (!empty($isReuploadKtp)): ?>
+          <a href="my_bookings.php" class="text-secondary text-decoration-none">My Bookings</a> /
+          <?= e($pesananExisting['kode']) ?> / Unggah Ulang KTP
+        <?php else: ?>
+          <a href="katalog.php" class="text-secondary text-decoration-none">Catalog</a> /
+          <a href="detail_mobil.php?id=<?= (int)$mobil['mobil_id'] ?>" class="text-secondary text-decoration-none"><?= e($mobil['nama_mobil']) ?></a> /
+          Checkout
+        <?php endif; ?>
       </nav>
     </div>
-    <a href="detail_mobil.php?id=<?= (int)$mobil['mobil_id'] ?>" class="btn btn-outline-dark btn-sm">
-      <i class="bi bi-arrow-left me-1"></i>Ubah Tanggal
-    </a>
+    <?php if (!empty($isReuploadKtp)): ?>
+      <a href="my_bookings.php" class="btn btn-outline-dark btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Kembali ke My Bookings
+      </a>
+    <?php else: ?>
+      <a href="detail_mobil.php?id=<?= (int)$mobil['mobil_id'] ?>" class="btn btn-outline-dark btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Ubah Tanggal
+      </a>
+    <?php endif; ?>
   </div>
 
   <!-- Stepper konsisten dengan detail_mobil.php -->
@@ -33,6 +44,16 @@ require __DIR__ . '/partials/header.php';
     <div class="alert alert-danger d-flex align-items-center small" role="alert">
       <i class="bi bi-exclamation-triangle-fill me-2"></i>
       <div><?= e($error) ?></div>
+    </div>
+  <?php endif; ?>
+
+  <?php if (!empty($isReuploadKtp) && ($pesananExisting['status_ktp'] ?? '') === 'Ditolak'): ?>
+    <div class="alert alert-danger small" role="alert">
+      <div class="fw-semibold mb-1"><i class="bi bi-person-x-fill me-1"></i>Dokumen KTP / SIM Sebelumnya Ditolak oleh Admin</div>
+      <?php if (!empty($pesananExisting['catatan_ktp'])): ?>
+        <div><strong>Alasan penolakan:</strong> <?= e($pesananExisting['catatan_ktp']) ?></div>
+      <?php endif; ?>
+      <div class="mt-1">Silakan unggah foto KTP / SIM baru yang jelas, lalu lanjutkan ke tahap pembayaran.</div>
     </div>
   <?php endif; ?>
 
@@ -90,6 +111,9 @@ require __DIR__ . '/partials/header.php';
         <div class="card-body">
           <form method="post" action="checkout.php" enctype="multipart/form-data" id="formCheckout" class="rm-submit-form" novalidate>
             <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+            <?php if (!empty($isReuploadKtp)): ?>
+              <input type="hidden" name="rental_id" value="<?= (int)$rentalId ?>">
+            <?php endif; ?>
             <input type="hidden" name="mobil_id" value="<?= (int)$mobil['mobil_id'] ?>">
             <input type="hidden" name="tanggal_mulai" value="<?= e($mulai) ?>">
             <input type="hidden" name="tanggal_selesai" value="<?= e($selesai) ?>">
@@ -133,11 +157,15 @@ require __DIR__ . '/partials/header.php';
 
             <div class="alert alert-primary small mb-3">
               <i class="bi bi-info-circle me-1"></i>
-              Setelah pesanan dibuat, Anda akan diarahkan ke halaman pembayaran untuk memilih metode transfer bank dan mengunggah bukti transfer.
+              <?php if (!empty($isReuploadKtp)): ?>
+                Setelah foto KTP baru diunggah, Anda akan diarahkan ke halaman berikutnya untuk pembayaran / konfirmasi.
+              <?php else: ?>
+                Setelah pesanan dibuat, Anda akan diarahkan ke halaman pembayaran untuk memilih metode transfer bank dan mengunggah bukti transfer.
+              <?php endif; ?>
             </div>
 
             <button type="submit" class="btn btn-rm w-100" id="btnBuatPesanan" data-loading-text="Memproses pesanan...">
-              <i class="bi bi-shield-check me-1"></i>Buat Pesanan &amp; Lanjut ke Pembayaran
+              <i class="bi bi-shield-check me-1"></i><?= !empty($isReuploadKtp) ? 'Simpan KTP &amp; Lanjut ke Pembayaran' : 'Buat Pesanan &amp; Lanjut ke Pembayaran' ?>
             </button>
           </form>
         </div>

@@ -37,6 +37,20 @@ require __DIR__ . '/partials/header.php';
     </div>
   <?php endif; ?>
 
+  <?php if (($pesanan['status_ktp'] ?? '') === 'Ditolak'): ?>
+    <div class="alert alert-danger d-flex justify-content-between align-items-center flex-wrap gap-2 small" role="alert">
+      <div>
+        <div class="fw-semibold mb-1"><i class="bi bi-person-x-fill me-1"></i>Dokumen KTP / SIM Ditolak oleh Admin</div>
+        <?php if (!empty($pesanan['catatan_ktp'])): ?>
+          <div><strong>Alasan penolakan:</strong> <?= e($pesanan['catatan_ktp']) ?></div>
+        <?php endif; ?>
+      </div>
+      <a href="checkout.php?rental_id=<?= (int)$pesanan['rental_id'] ?>" class="btn btn-danger btn-sm">
+        <i class="bi bi-upload me-1"></i>Unggah Ulang KTP
+      </a>
+    </div>
+  <?php endif; ?>
+
   <div class="row justify-content-center">
     <div class="col-lg-8">
       <section class="card rm-card">
@@ -50,6 +64,11 @@ require __DIR__ . '/partials/header.php';
               <div class="rm-status-circle rm-status-cancel mx-auto mb-3"><i class="bi bi-x-lg"></i></div>
               <h2 class="h5 fw-bold mb-1">Pembayaran Perlu Diperbaiki</h2>
               <p class="small text-secondary mb-2">Bukti pembayaran Anda ditolak oleh admin. Silakan unggah ulang bukti transfer yang valid.</p>
+              <?php if (!empty($pesanan['catatan_penolakan'])): ?>
+                <div class="alert alert-danger small py-2 px-3 d-inline-block text-start mb-2">
+                  <strong>Alasan penolakan:</strong> <?= e($pesanan['catatan_penolakan']) ?>
+                </div><br>
+              <?php endif; ?>
             <?php else: ?>
               <div class="rm-status-circle rm-status-wait mx-auto mb-3"><i class="bi bi-hourglass-split"></i></div>
               <h2 class="h5 fw-bold mb-1">Pembayaran Berhasil Dikirim</h2>

@@ -1,0 +1,187 @@
+/* Admin Dashboard Styles - selaras dengan palet RentAMobil */
+.rm-admin-role-pill {
+  background: #e3ebf7;
+  color: #16355c;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.3rem 0.7rem;
+  border-radius: 0.375rem;
+  border: 1px solid #d0dcf0;
+}
+
+.rm-admin-table th {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #334155;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.rm-admin-table td {
+  vertical-align: middle;
+  font-size: 0.85rem;
+  border-color: #eef1f6;
+}
+
+.rm-btn-xs {
+  padding: 0.26rem 0.58rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  border-radius: 0.3rem;
+}
+
+.rm-btn-approved {
+  background: #f1f5f9;
+  color: #94a3b8;
+  border: 1px solid #e2e8f0;
+  cursor: default;
+}
+
+.rm-status-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid #d5dbe6;
+  border-radius: 0.375rem;
+  overflow: hidden;
+  background: #f8fafc;
+}
+
+.rm-status-toggle-btn {
+  border: 0;
+  background: transparent;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #475569;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.rm-status-toggle-btn.active {
+  background: var(--rm-navy);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.rm-tenant-box {
+  background: #eef4fc;
+  border: 1px solid #d3e1f5;
+  border-radius: 0.45rem;
+  padding: 0.85rem 1rem;
+  font-size: 0.82rem;
+}
+
+.rm-avail-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.45rem;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.rm-modal-car-photo {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 0.45rem;
+  background: #e9ecf3;
+}
+
+/* ─── Fullscreen Document Preview Overlay ─── */
+.rm-doc-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1055;
+  background: rgba(12, 19, 33, 0.95);
+  display: flex;
+  flex-direction: column;
+  color: #f8fafc;
+}
+
+.rm-doc-overlay.d-none {
+  display: none !important;
+}
+
+.rm-doc-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.5rem;
+  background: rgba(15, 23, 42, 0.9);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.rm-doc-body {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  padding: 1.5rem;
+}
+
+.rm-doc-stage {
+  max-width: 640px;
+  max-height: calc(100vh - 170px);
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 0.5rem;
+}
+
+.rm-doc-img {
+  max-width: 100%;
+  max-height: calc(100vh - 190px);
+  object-fit: contain;
+  border-radius: 0.375rem;
+  transition: transform 0.2s ease;
+  transform-origin: center center;
+  background: #fff;
+}
+
+.rm-doc-img.zoomed {
+  max-width: none;
+  max-height: none;
+  width: 145%;
+  cursor: zoom-out;
+}
+
+.rm-doc-sidecard {
+  width: 310px;
+  flex-shrink: 0;
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.6rem;
+  padding: 1.25rem;
+  font-size: 0.85rem;
+}
+
+.rm-doc-bottombar {
+  background: #ffffff;
+  color: #334155;
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+@media (max-width: 991.98px) {
+  .rm-doc-body {
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .rm-doc-sidecard {
+    width: 100%;
+  }
+  .rm-doc-bottombar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

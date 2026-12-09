@@ -29,8 +29,22 @@ class User {
 
     // +boolean updateProfil()
     public function updateProfil(): bool {
-        // Skeleton: Logika update profil pengguna ke database
-        return true;
+        if ($this->user_id === null || !function_exists('db')) {
+            return false;
+        }
+        $nama = trim((string)$this->nama);
+        if ($nama === '') {
+            return false;
+        }
+        $stmt = db()->prepare(
+            'UPDATE user SET nama = :nama, security_question = :sq, security_answer = :sa WHERE user_id = :uid'
+        );
+        return $stmt->execute([
+            ':nama' => $nama,
+            ':sq'   => $this->security_question,
+            ':sa'   => $this->security_answer,
+            ':uid'  => $this->user_id,
+        ]);
     }
 
     // Getters and Setters

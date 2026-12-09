@@ -76,9 +76,18 @@ require __DIR__ . '/partials/header.php';
             <td>
               <span class="badge rm-badge <?= $kelasBayar ?> mb-1"><?= e($labelBayar) ?></span>
               <div class="text-secondary" style="font-size:.75rem;"><?= e($metode) ?></div>
+              <?php if (($r['status_pembayaran'] ?? '') === 'Ditolak' && !empty($r['catatan_penolakan'])): ?>
+                <div class="text-danger mt-1" style="font-size:.74rem;">Alasan: <?= e($r['catatan_penolakan']) ?></div>
+              <?php endif; ?>
             </td>
             <td>
               <span class="badge rm-badge <?= $kelas ?> mb-1"><?= e($label) ?></span>
+              <?php if (($r['status_ktp'] ?? '') === 'Ditolak'): ?>
+                <span class="badge rm-badge rm-badge-cancel mb-1">KTP Ditolak</span>
+                <?php if (!empty($r['catatan_ktp'])): ?>
+                  <div class="text-danger mb-1" style="font-size:.74rem;">KTP: <?= e($r['catatan_ktp']) ?></div>
+                <?php endif; ?>
+              <?php endif; ?>
               <div class="rm-tracker" aria-label="Status: <?= e($label) ?>">
                 <?php foreach ($tahap as $i => $nama):
                   $mark = $i < $idx ? '✓' : ($i === $idx ? '●' : '○'); ?>
@@ -87,7 +96,11 @@ require __DIR__ . '/partials/header.php';
               </div>
             </td>
             <td class="text-end text-nowrap">
-              <?php if ($perluBayar): ?>
+              <?php if (($r['status_ktp'] ?? '') === 'Ditolak'): ?>
+                <a href="checkout.php?rental_id=<?= (int)$r['rental_id'] ?>" class="btn btn-danger btn-sm">Unggah Ulang KTP</a>
+              <?php elseif (($r['status_pembayaran'] ?? '') === 'Ditolak'): ?>
+                <a href="pembayaran.php?rental_id=<?= (int)$r['rental_id'] ?>" class="btn btn-danger btn-sm">Unggah Ulang Bukti</a>
+              <?php elseif ($perluBayar): ?>
                 <a href="pembayaran.php?rental_id=<?= (int)$r['rental_id'] ?>" class="btn btn-rm btn-sm">Bayar Sekarang</a>
               <?php elseif (($r['status_pembayaran'] ?? '') === 'Lunas'): ?>
                 <a href="konfirmasi_pembayaran.php?rental_id=<?= (int)$r['rental_id'] ?>" class="btn btn-outline-dark btn-sm">Lihat Bukti</a>

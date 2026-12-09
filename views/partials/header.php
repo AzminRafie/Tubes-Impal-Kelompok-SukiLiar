@@ -23,7 +23,6 @@ $namaUser = $_SESSION['nama'] ?? 'Account';
       <a class="nav-link dropdown-toggle text-white small" href="#" data-bs-toggle="dropdown" aria-expanded="false"><?= e($namaUser) ?></a>
       <ul class="dropdown-menu dropdown-menu-end shadow-sm">
         <li><a class="dropdown-item" href="my_bookings.php">My Bookings</a></li>
-        <li><a class="dropdown-item" href="profil.php">Settings</a></li>
         <li><a class="dropdown-item" href="logout.php">Logout</a></li>
       </ul>
     </div>

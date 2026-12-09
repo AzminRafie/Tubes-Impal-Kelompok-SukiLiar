@@ -7,7 +7,7 @@ if (empty($_SESSION['user_id'])) {
     exit;
 }
 if (($_SESSION['role'] ?? '') === 'admin') {
-    header('Location: ../views/dashboard_sementara.php');
+    header('Location: admin_dashboard.php');
     exit;
 }
 

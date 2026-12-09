@@ -112,28 +112,28 @@ class KatalogController
         return is_file($path) ? 'uploads/mobil/' . rawurlencode($nama) : null;
     }
 
-    // ─── Skeleton methods from Class Diagram ─────────────────
+    // ─── Method Tambahan Sesuai Class Diagram ────────────────
 
     // +List cariMobil(String keyword)
     public function cariMobil(string $keyword): array {
-        // Skeleton: Mengembalikan daftar mobil yang sesuai dengan kata kunci pencarian
         if ($this->model) {
-            return $this->model->cari(['q' => $keyword, 'transmisi' => '', 'status' => ''], 'recommended', 10, 0);
+            return $this->model->cari(['q' => trim($keyword), 'transmisi' => '', 'status' => ''], 'recommended', 10, 0);
         }
         return [];
     }
 
     // +void tampilkanKatalog()
     public function tampilkanKatalog(): void {
-        // Skeleton: Menampilkan daftar mobil / view katalog ke pengguna
         header('Location: katalog.php');
         exit;
     }
 
     // +boolean cekKetersediaan(Date tglMulai, Date tglSelesai)
-    public function cekKetersediaan(string $tglMulai, string $tglSelesai): bool {
-        // Skeleton: Memeriksa apakah mobil tersedia pada rentang tanggal tersebut
-        return true;
+    public function cekKetersediaan(string $tglMulai, string $tglSelesai, int $mobilId = 0): bool {
+        if (!$this->rental || $mobilId <= 0) {
+            return false;
+        }
+        return !$this->rental->adaBentrok($mobilId, $tglMulai, $tglSelesai);
     }
 
     // Getters and Setters

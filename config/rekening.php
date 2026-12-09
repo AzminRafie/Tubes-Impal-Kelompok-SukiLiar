@@ -15,8 +15,8 @@ return [
         'kode'           => 'BCA',
         'nama_metode'    => 'Transfer BCA',
         'nama_bank'      => 'Bank Central Asia (BCA)',
-        'nomor_rekening' => '', // Contoh pengisian oleh admin: isi nomor rekening resmi BCA
-        'atas_nama'      => '', // Contoh pengisian oleh admin: isi nama pemilik rekening resmi
+        'nomor_rekening' => '7310482915',
+        'atas_nama'      => 'Rusdi Cahyadi',
         'instruksi'      => [
             'Buka aplikasi m-BCA / myBCA / KlikBCA atau kunjungi ATM BCA terdekat.',
             'Pilih menu Transfer ke sesama rekening BCA dan masukkan nomor rekening tujuan.',
@@ -28,8 +28,8 @@ return [
         'kode'           => 'Mandiri',
         'nama_metode'    => 'Transfer Mandiri',
         'nama_bank'      => 'Bank Mandiri',
-        'nomor_rekening' => '', // Isi nomor rekening resmi Bank Mandiri
-        'atas_nama'      => '', // Isi nama pemilik rekening resmi
+        'nomor_rekening' => '1370019482756',
+        'atas_nama'      => 'Rusdi Cahyadi',
         'instruksi'      => [
             'Buka aplikasi Livin\' by Mandiri atau kunjungi ATM Mandiri terdekat.',
             'Pilih menu Transfer ke sesama rekening Mandiri dan masukkan nomor rekening tujuan.',
@@ -41,8 +41,8 @@ return [
         'kode'           => 'BRI',
         'nama_metode'    => 'Transfer BRI',
         'nama_bank'      => 'Bank Rakyat Indonesia (BRI)',
-        'nomor_rekening' => '', // Isi nomor rekening resmi Bank BRI
-        'atas_nama'      => '', // Isi nama pemilik rekening resmi
+        'nomor_rekening' => '002901084726531',
+        'atas_nama'      => 'Rusdi Cahyadi',
         'instruksi'      => [
             'Buka aplikasi BRImo atau kunjungi ATM BRI terdekat.',
             'Pilih menu Transfer ke sesama rekening BRI dan masukkan nomor rekening tujuan.',
